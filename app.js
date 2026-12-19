@@ -103,6 +103,38 @@ app.use(
 app.get("/", (req, res) => {
   res.status(200).json({ message: "Backend is running!" });
 });
+// TEMPORARY MONGODB CONNECTIVITY TEST
+const net = require("net");
+
+app.get("/mongodb-diagnostic", (req, res) => {
+  const host = "cluster0-shard-00-02.orggz.mongodb.net";
+  const socket = net.connect(27017, host);
+
+  socket.setTimeout(10000);
+
+  socket.on("connect", () => {
+    socket.destroy();
+    res.status(200).json({
+      status: "SUCCESS",
+      message: "Render can connect to MongoDB Atlas!",
+    });
+  });
+
+  socket.on("timeout", () => {
+    socket.destroy();
+    res.status(504).json({
+      status: "TIMEOUT",
+      message: "TCP connection to MongoDB Atlas timed out.",
+    });
+  });
+
+  socket.on("error", (err) => {
+    res.status(500).json({
+      status: "ERROR",
+      message: err.message,
+    });
+  });
+});
 
 app.use("/api/v1/foreclosures", foreclosureDataRouter);
 app.use("/api/v1/users", userRouter);
