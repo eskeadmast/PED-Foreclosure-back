@@ -34,12 +34,31 @@ class APIFeatures {
     }
     return this;
   }
-  paginate() {
+  paginate(total) {
     const page = this.queryString.page * 1 || 1;
     const limit = this.queryString.limit * 1 || 10;
     const skip = (page - 1) * limit;
 
     this.query = this.query.skip(skip).limit(limit);
+
+    const totalPages = Math.ceil(total / limit);
+
+    this.pagination = {};
+
+    if (page < totalPages) {
+      this.pagination.next = {
+        page: page + 1,
+        limit,
+      };
+    }
+
+    if (page > 1) {
+      this.pagination.prev = {
+        page: page - 1,
+        limit,
+      };
+    }
+
     return this;
   }
 }

@@ -70,12 +70,13 @@ exports.getAll = (Model) =>
   catchAsync(async (req, res, next) => {
     // To allow for nested GET reviewson tour
     let filter = {};
+    const total = await Model.countDocuments();
     if (req.params.tourId) filter = { tour: req.params.tourId };
     const features = new APIFeatures(Model.find(filter), req.query)
       .filter()
       .sort()
       .limitFields()
-      .paginate();
+      .paginate(total);
     // const doc = await features.query.explain();
     const doc = await features.query;
 
@@ -84,6 +85,7 @@ exports.getAll = (Model) =>
       satus: "success",
       requestedAt: req.requestTime,
       results: doc.length,
+      pagination: features.pagination,
       data: {
         data: doc,
       },
